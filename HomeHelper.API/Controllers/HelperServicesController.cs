@@ -74,13 +74,19 @@ public class HelperServicesController : ControllerBase
                     message = "Quote pricing must not include a price."
                 });
         }
-        else if (request.Price is null || request.Price <= 0)
+        else if (request.Price is null
+                 || request.Price <= 0
+                 || request.Price > 99_999_999.99m
+                 || decimal.Round(request.Price.Value, 2) != request.Price.Value)
         {
             return BadRequest(new
             {
-                message = "Fixed and StartingAt pricing require a price greater than zero."
+                message = "Fixed and StartingAt pricing require a positive price with at most two decimal places and a maximum of 99999999.99."
             });
         }
+
+        if (request.Notes?.Length > 1000)
+            return BadRequest(new { message = "Notes cannot exceed 1000 characters." });
 
         var serviceExists = await _context.Services.AnyAsync(
             s => s.Id == request.ServiceId && s.IsActive);
@@ -160,11 +166,14 @@ public class HelperServicesController : ControllerBase
                     message = "Quote pricing must not include a price."
                 });
         }
-        else if (request.Price is null || request.Price <= 0)
+        else if (request.Price is null
+                 || request.Price <= 0
+                 || request.Price > 99_999_999.99m
+                 || decimal.Round(request.Price.Value, 2) != request.Price.Value)
         {
             return BadRequest(new
             {
-                message = "Fixed and StartingAt pricing require a price greater than zero."
+                message = "Fixed and StartingAt pricing require a positive price with at most two decimal places and a maximum of 99999999.99."
             });
         }
 

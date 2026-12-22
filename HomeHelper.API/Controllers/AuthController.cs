@@ -16,13 +16,16 @@ namespace HomeHelper.Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IConfiguration _configuration;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         IConfiguration configuration)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
         _configuration = configuration;
     }
 
@@ -86,14 +89,23 @@ public class AuthController : ControllerBase
         var user = await _userManager.FindByEmailAsync(
             request.Email.Trim());
 
-        if (user is null ||
-            !await _userManager.CheckPasswordAsync(
-                user, request.Password))
+        if (user is null)
         {
             return Unauthorized(new
             {
                 message = "Invalid email or password."
             });
+        }
+
+        var signInResult = await _signInManager.CheckPasswordSignInAsync(
+                user, request.Password, lockoutOnFailure: true);
+
+        if (!signInResult.Succeeded)
+        {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
         }
 
         return Ok(await CreateAuthResponse(user));
