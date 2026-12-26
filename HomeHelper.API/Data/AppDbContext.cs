@@ -13,6 +13,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     }
     public DbSet<Service> Services => Set<Service>();
     public DbSet<HelperService> HelperServices => Set<HelperService>();
+    public DbSet<Booking> Bookings => Set<Booking>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -63,6 +64,41 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .HasMaxLength(1000);
         });
 
+        builder.Entity<Booking>(entity =>
+        {
+            entity.HasOne(booking => booking.Customer)
+                .WithMany()
+                .HasForeignKey(booking => booking.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(booking => booking.HelperService)
+                .WithMany()
+                .HasForeignKey(booking => booking.HelperServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(booking => booking.Address)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(booking => booking.Notes)
+                .HasMaxLength(1000);
+
+            entity.Property(booking => booking.PricingType)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(booking => booking.PriceAtBooking)
+                .HasPrecision(10, 2);
+
+            entity.Property(booking => booking.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.HasIndex(booking => booking.CustomerId);
+            entity.HasIndex(booking => new { booking.HelperServiceId, booking.Status });
+        });
     }
 
 }

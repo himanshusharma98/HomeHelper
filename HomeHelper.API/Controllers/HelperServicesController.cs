@@ -20,6 +20,31 @@ public class HelperServicesController : ControllerBase
         _context = context;
     }
 
+    [AllowAnonymous]
+    [HttpGet("browse")]
+    public async Task<IActionResult> Browse()
+    {
+        var offers = await _context.HelperServices
+            .AsNoTracking()
+            .Where(hs => hs.IsActive && hs.Service!.IsActive)
+            .OrderBy(hs => hs.Service!.Name)
+            .ThenBy(hs => hs.Helper!.FullName)
+            .Select(hs => new
+            {
+                hs.Id,
+                hs.ServiceId,
+                ServiceName = hs.Service!.Name,
+                ServiceDescription = hs.Service.Description,
+                HelperName = hs.Helper!.FullName,
+                PricingType = hs.PricingType.ToString(),
+                hs.Price,
+                hs.Notes
+            })
+            .ToListAsync();
+
+        return Ok(offers);
+    }
+
     // GET: api/helper-services/mine
     [HttpGet("mine")]
     public async Task<IActionResult> GetMine()
