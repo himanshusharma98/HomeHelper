@@ -2,6 +2,13 @@
 
 Cross-platform customer app built with Expo, React Native, and React Native Paper's Material 3 design system. The same interface runs on web, Android, and iOS.
 
+## Code organization
+
+- `App.tsx` coordinates app state, API actions, and screen navigation.
+- `src/components/` contains the authentication and booking dialogs, forms, cards, and service/booking lists.
+- `src/api.ts` handles API requests and platform-specific session storage.
+- `src/styles.ts`, `src/theme.tsx`, `src/types.ts`, and `src/formatters.ts` hold shared styles, theme, types, and display helpers.
+
 ## Run the web app
 
 1. Start `HomeHelper.API` in Visual Studio with the **https** profile.
