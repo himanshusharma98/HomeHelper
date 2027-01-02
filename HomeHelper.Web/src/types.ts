@@ -29,7 +29,24 @@ export type Booking = {
   priceAtBooking: number | null;
   status: "Pending" | "Accepted" | "Declined" | "Cancelled" | "Completed";
   createdAtUtc: string;
+  customerName?: string;
 };
 
-export type Screen = "services" | "bookings";
+export type Service = {
+  id: number;
+  name: string;
+  description: string;
+};
+
+export type HelperOffer = {
+  id: number;
+  serviceId: number;
+  serviceName: string;
+  pricingType: Offer["pricingType"];
+  price: number | null;
+  notes: string | null;
+  isActive: boolean;
+};
+
+export type Screen = "services" | "bookings" | "helper-offers" | "helper-requests";
 export type AuthMode = "login" | "register";

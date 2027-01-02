@@ -126,23 +126,64 @@ public class AuthController : ControllerBase
         if (user is null)
             return Unauthorized();
 
-        var roles = await _userManager.GetRolesAsync(user);
-
         return Ok(new
         {
             user.Id,
             user.FullName,
             user.Email,
-            Role = roles.FirstOrDefault()
+            Role = User.FindFirstValue(ClaimTypes.Role)
         });
     }
 
+    [Authorize]
+    [HttpPost("activate-role")]
+    public async Task<IActionResult> ActivateRole(ActivateRoleRequest request)
+    {
+        var role = request.AccountType.Trim().ToLowerInvariant() switch
+        {
+            "customer" => "Customer",
+            "helper" => "Helper",
+            _ => null
+        };
+
+        if (role is null)
+        {
+            return BadRequest(new
+            {
+                message = "Account type must be Customer or Helper."
+            });
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            return Unauthorized();
+
+        if (!await _userManager.IsInRoleAsync(user, role))
+        {
+            var addRoleResult = await _userManager.AddToRoleAsync(user, role);
+            if (!addRoleResult.Succeeded)
+            {
+                return BadRequest(new
+                {
+                    errors = addRoleResult.Errors.Select(error => error.Description)
+                });
+            }
+        }
+
+        return Ok(await CreateAuthResponse(user, role));
+    }
+
     private async Task<AuthResponse> CreateAuthResponse(
-        ApplicationUser user)
+        ApplicationUser user,
+        string? activeRole = null)
     {
         var roles = await _userManager.GetRolesAsync(user);
 
-        var role = roles.FirstOrDefault()
+        var role = activeRole ?? roles.FirstOrDefault()
             ?? throw new InvalidOperationException(
                 "The user has no assigned role.");
 

@@ -27,6 +27,12 @@ public class LoginRequest
     public string Password { get; set; } = string.Empty;
 }
 
+public class ActivateRoleRequest
+{
+    [Required]
+    public string AccountType { get; set; } = string.Empty;
+}
+
 public record AuthResponse(
     string Token,
     string UserId,
