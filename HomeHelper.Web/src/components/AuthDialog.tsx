@@ -1,4 +1,5 @@
-import { Button, Dialog, Text } from "react-native-paper";
+import { Avatar, Button, Dialog, Text } from "react-native-paper";
+import { View } from "react-native";
 import { AuthForm } from "./AuthForm";
 import type { AuthMode } from "../types";
 import { styles } from "../styles";
@@ -20,16 +21,27 @@ export function AuthDialog({
   onDismiss: () => void;
   onClearError: () => void;
   onChangeMode: (mode: AuthMode) => void;
-  onSubmit: (values: { fullName?: string; email: string; password: string }) => void;
+  onSubmit: (values: {
+    fullName?: string;
+    email: string;
+    password: string;
+    accountType?: "Customer" | "Helper";
+  }) => void;
 }) {
   return (
     <Dialog visible={visible} onDismiss={onDismiss} style={styles.dialog}>
-      <Dialog.Title>{mode === "login" ? "Welcome back" : "Create your account"}</Dialog.Title>
       <Dialog.Content>
-        <Text variant="bodyMedium" style={styles.dialogIntro}>
+        <View style={styles.authBrand}>
+          <Avatar.Icon size={42} icon="home-heart" style={styles.brandAvatar} color="#FFFFFF" />
+          <Text variant="headlineSmall" style={styles.appbarTitle}>Home<Text style={styles.brandAccent}>Helper</Text></Text>
+        </View>
+        <Text variant="headlineSmall" style={styles.authTitle}>
+          {mode === "login" ? "Welcome back" : "Create your account"}
+        </Text>
+        <Text variant="bodyMedium" style={styles.authSubtitle}>
           {mode === "login"
-            ? "Sign in to request a service and keep track of your bookings."
-            : "Create a customer account to book trusted home services."}
+            ? "Sign in to your account to continue."
+            : "Join HomeHelper and make home life simpler."}
         </Text>
         {error ? <Text accessibilityRole="alert" style={styles.dialogError}>{error}</Text> : null}
         <AuthForm mode={mode} busy={busy} onSubmit={onSubmit} />
@@ -42,7 +54,7 @@ export function AuthDialog({
           }}
           style={styles.switchAuth}
         >
-          {mode === "login" ? "New here? Create an account" : "Already registered? Sign in"}
+          {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Login"}
         </Button>
       </Dialog.Content>
       <Dialog.Actions>
